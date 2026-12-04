@@ -1,15 +1,24 @@
-# Snake Arcade 5x7 Font
+# Arcade Font for VHDL
 
-This repository archives the VHDL bitmap font used for the title, menus, button legend, and score in Group 25's EE478 Snake Arcade game on the Digilent Zybo Z7-10. The file was copied from the completed game's rtl directory. The original glyph designer is undocumented.
+A 5 × 7 bitmap font for drawing classic arcade-style text in VHDL display projects. Its block letters and digits work well for title screens, menus, scoreboards, and short on-screen prompts.
 
-## Using the font
+## Characters
 
-Add arcade_font.vhd as a VHDL design source and import the package with the following line.
+The font includes uppercase letters A–Z, digits 0–9, and a hyphen. Spaces and unsupported characters appear blank.
+
+## Drawing text
+
+Add `arcade_font.vhd` to your design sources and import the package before the design unit that uses it.
 
 ```vhdl
 use work.arcade_font.all;
 ```
 
-Call font_pixel(ch, col, row) with a character and a position within its glyph. Columns 0 through 4 run from left to right. Rows 0 through 6 run from top to bottom. A true result selects the text color. A false result leaves the background visible.
+The `font_pixel` function looks up one pixel within a character. Columns run from 0 to 4, left to right. Rows run from 0 to 6, top to bottom. For example, a renderer can draw the letter A with this assignment:
 
-The package defines A through Z, 0 through 9, and the hyphen. Other characters and positions outside the glyph return false. The game renderer handles character spacing, scaling, and color.
+```vhdl
+pixel_color <= text_color when font_pixel('A', glyph_col, glyph_row)
+               else background_color;
+```
+
+Your renderer chooses the colors, spacing, and scale. Leave one blank column between letters for a simple 6-pixel character advance. To double the text size, draw each font pixel as a 2 × 2 block.
